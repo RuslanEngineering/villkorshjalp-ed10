@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villkorshjälp ED10</title>
+<meta name="claude:search" content="Ett arbetsverktyg för att skriva villkor i Larmia ED10. Man ställer frågor eller beskriver en önskad styrfunktion och får förslag på ingångar och uttryck, söker i ett bibliotek med villkorsexempel, funktionsbeskrivningar och vanliga frågor, och slår upp villkorsfunktioner i en snabbreferens till höger. Liknar en hjälpmanual eller ett uppslagsverk för PLC-programmering, i vitt och ultramarin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9eaf3);--acc:light-dark(#1d2bd8,#9aa4ff);--accbg:light-dark(#1d2bd8,#1a2280);--mut:light-dark(#5b606e,#a0a6b9);--line:light-dark(#e2e4ec,#272b40);--soft:light-dark(#f3f4f9,#151829);--code:light-dark(#eef0ff,#1b1f3a);--evo:light-dark(#0b6b4f,#5fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+pre,code,.mono{font-family:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace}
+code{overflow-wrap:anywhere;background:var(--code);padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{overflow-x:auto;background:var(--code);padding:10px 12px;border-radius:8px;margin:6px 0;font-size:14px;line-height:1.5;white-space:pre}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--accbg);color:#fff;padding:22px max(4vw,16px) 20px}
+header h1{font-size:clamp(32px,4.4vw,48px)}
+header p{margin:8px 0 0;max-width:68ch;opacity:.9}
+</style>
+<header>
+  <h1>Villkorshjälp ED10</h1>
+  <p>Fråga eller beskriv funktionen du vill ha, sök bland färdiga exempel och slå upp villkorsfunktioner i snabbreferensen. Funktionerna bygger på Användarhandbok Evo Editering (ED10), version 26.10.26.3.</p>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:28px;max-width:1320px;margin:0 auto;padding:24px max(4vw,16px) 48px;align-items:start}
+@media(max-width:959px){.wrap{grid-template-columns:minmax(0,1fr)}}
+section{margin-bottom:36px}
+section>h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 14px}
+.ask{border:2px solid var(--acc);border-radius:14px;padding:14px;background:var(--bg)}
+textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;background:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+.btn.pri{background:var(--accbg);border-color:var(--accbg);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:14px;text-align:start}
+.chip:hover,.btn:hover{border-color:var(--acc)}
+.stat{color:var(--mut);font-size:14px;margin-left:auto}
+.thread{margin-top:14px;display:grid;gap:12px}
+.msg{border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--soft);justify-self:end;max-width:90%}
+.msg.a{border:1px solid var(--line)}
+.msg.a pre{white-space:pre}
+.msg .who{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;white-space:normal}
+.fn{border:0;background:var(--code);color:var(--acc);font:inherit;font-family:ui-monospace,Consolas,monospace;font-size:.92em;padding:1px 5px;border-radius:4px;text-decoration:underline;text-underline-offset:2px}
+</style>
+<main class="wrap">
+<div>
+  <section id="fraga-sek">
+    <h2>Fråga eller beskriv en funktion</h2>
+    <p class="sub">Beskriv styrningen med egna ord, så föreslår Claude ingångar (A–H) och ett uttryck. Funktionsnamn i svaret går att klicka på.</p>
+    <div class="ask">
+      <label for="fraga" class="sub" style="display:block;margin:0 0 6px">Din fråga</label>
+      <textarea id="fraga" placeholder="T.ex. Cirkulationspumpen ska gå när utetemperaturen är under 12 °C med 2 graders hysteres, och stanna 10 minuter efter att värmen stängts av."></textarea>
+      <div class="row">
+        <button class="btn pri" id="skicka" type="button">Fråga</button>
+        <button class="btn" id="rensa" type="button">Rensa samtal</button>
+        <span class="stat" id="status">Ctrl + Enter skickar</span>
+      </div>
+      <div class="row" id="forslag"></div>
+    </div>
+    <div class="thread" id="trad" aria-live="polite"></div>
+  </section>
+
+<style>
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.filt button[aria-pressed=true]{background:var(--accbg);color:#fff;border-color:var(--accbg)}
+input[type=search]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--soft)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card h3{font-size:21px}
+.card p{margin:0}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.tag{padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}
+.tag.evo{color:var(--evo)}
+.io{border-collapse:collapse;font-size:14px;width:100%}
+.io th{text-align:start;font-weight:600;white-space:nowrap;padding:3px 10px 3px 0;vertical-align:top;color:var(--mut)}
+.io td{padding:3px 0;vertical-align:top}
+.cp{position:relative}
+.cp .lbl{font-size:13px;color:var(--mut)}
+.cp .cpy{position:absolute;top:22px;right:6px;min-height:32px;padding:0 10px;font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.cp pre{padding-right:78px;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt{white-space:pre-wrap;font-size:15px;background:var(--soft);border-radius:8px;padding:10px 12px}
+.fns{display:flex;gap:6px;flex-wrap:wrap}
+.card .act{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.card .act .btn{min-height:40px;font-size:14px;padding:0 12px}
+.tom{color:var(--mut);padding:20px 0}
+</style>
+  <section id="bibliotek">
+    <h2>Exempelbibliotek</h2>
+    <p class="sub">Färdiga villkor, textmallar för funktionsbeskrivningar och vanliga frågor.</p>
+    <input type="search" id="lsok" placeholder="Sök, t.ex. frysskydd, tvillingpump, eftergång, kvittera" aria-label="Sök i biblioteket">
+    <div class="filt" id="typer"></div>
+    <div class="lib" id="lib"></div>
+  </section>
+</div>
+
+<style>
+aside{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+@media(max-width:959px){aside{position:static;max-height:none}}
+aside .hd{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+aside h2{font-size:26px;margin-bottom:8px}
+.body{overflow-y:auto;padding:4px 14px 14px}
+.grp h4{font:600 13px/1.3 Inter,sans-serif;color:var(--mut);margin:16px 0 6px}
+.it{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;border:0;background:none;padding:8px 8px;border-radius:8px;min-height:40px;align-items:center}
+.it:hover,.it[aria-current=true]{background:var(--soft)}
+.it .s{font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--acc);overflow-wrap:anywhere}
+.it .e{font-size:12px;color:var(--evo);flex:none}
+.det{border-bottom:1px solid var(--line);padding:12px 14px 16px;background:var(--soft)}
+.det[hidden]{display:none}
+.det .bk{border:0;background:none;color:var(--acc);padding:6px 0;min-height:36px;font-size:14px}
+.det h3{font-size:26px;margin:2px 0 6px;overflow-wrap:anywhere}
+.det p{margin:6px 0}
+.det .lbl{font-size:13px;color:var(--mut);margin-top:10px}
+.det table{border-collapse:collapse;width:100%;font-size:14px}
+.det td{border-top:1px solid var(--line);padding:5px 6px 5px 0;vertical-align:top}
+.det td:first-child{font-family:ui-monospace,Consolas,monospace;color:var(--acc);white-space:nowrap}
+.det .note{font-size:14px;border-left:3px solid var(--acc);padding:4px 10px;margin-top:10px}
+.det .row .btn{min-height:40px;font-size:14px;padding:0 12px}
+.rel{display:grid;gap:4px;margin-top:4px}
+.rel button{border:0;background:none;color:var(--acc);text-align:start;padding:4px 0;text-decoration:underline;text-underline-offset:2px;font-size:14px}
+</style>
+<aside id="panel" aria-label="Snabbreferenser">
+  <div class="hd">
+    <h2>Snabbreferenser</h2>
+    <input type="search" id="rsok" placeholder="Sök funktion, t.ex. TID, gräns, larm" aria-label="Sök funktion">
+  </div>
+  <div class="body" id="pbody">
+    <div class="det" id="rdet" hidden></div>
+    <div id="rlist"></div>
+  </div>
+</aside>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Kategorier ---------- */
+const CAT=[
+ ['op','Operatorer'],['mat','Matematik'],['log','Logik och minne'],['tid','Tid, fördröjning och pulser'],
+ ['gr','Gränser och kurvor'],['steg','Steg och sekvenser'],['luft','Luft, fukt och energi'],
+ ['medel','Medelvärden'],['prog','Prognos och Aveny'],['kom','Kommunikation'],['over','Överstyrning och drifttider'],
+ ['slarm','Systemfunktioner – larm'],['sallm','Systemfunktioner – allmänna'],['sfel','Systemfunktioner – PLC- och kommfel'],
+ ['skal','Kalender, klocka och sol'],['kopp','Kopplingar och suffix']
+];
+
+/* ---------- Funktioner: n=namn, c=kategori, s=syntax, d=beskrivning, p=parametrar, x=exempel, e=endast Evo, o=notering, k=nyckelord som länkas ---------- */
+const F=[
+/* Operatorer */
+{n:'i',c:'op',s:'iX',d:'Logiskt icke. Vänder X: TILL blir FRÅN och tvärtom.',p:[['X','Logiskt värde']],x:['iA        TILL när A är FRÅN','iTID(5,A)  TILL tills A varit TILL i 5 min'],o:'Prioritet 1 – beräknas först. Skrivs direkt framför operanden.'},
+{n:'*  /',c:'op',s:'X*Y   X/Y',d:'Multiplikation och division. Division används ofta för att ange sekunder i tidsfunktioner, eftersom de räknar i minuter.',x:['3*4       12','12/4      3','TID(10/60,A)   10 sekunder'],o:'Prioritet 2.'},
+{n:'+  -',c:'op',s:'X+Y   X-Y   -X',d:'Addition, subtraktion och teckenbyte.',x:['3+1       4','3-1       2','-A        -4 om A = 4'],o:'Prioritet 3.'},
+{n:'=  #',c:'op',s:'X=Y   X#Y',d:'Lika med respektive skilt från. Ger TILL när villkoret stämmer.',x:['3=3       TILL','2#3       TILL','4#4       FRÅN'],o:'Prioritet 4.'},
+{n:'>  <',c:'op',s:'X>Y   X<Y',d:'Större än respektive mindre än. Ger TILL när jämförelsen stämmer.',x:['5>3       TILL','9<2       FRÅN'],o:'Prioritet 4. Handbokens exempel använder även >= och <=, t.ex. (V0>=0)&(V0<=70).'},
+{n:'^',c:'op',s:'X^Y',d:'Exklusivt eller. TILL när precis en av X och Y är TILL.',x:['TILL^FRÅN  TILL','TILL^TILL  FRÅN'],o:'Prioritet 5.'},
+{n:'&',c:'op',s:'X&Y',d:'Och. TILL när både X och Y är TILL.',x:['A&B','A&VARD     tidkanal A, bara vardagar'],o:'Prioritet 6.'},
+{n:'e',c:'op',s:'XeY',d:'Eller. TILL när X, Y eller båda är TILL. Skrivs med bokstaven e.',x:['AeB','(AeB)&C   parentes styr ordningen'],o:'Prioritet 7 – beräknas sist. Använd parenteser när & och e blandas.'},
+/* Matematik */
+{n:'MIN',c:'mat',s:'MIN(X,Y)',d:'Ger det minsta av X och Y.',p:[['X, Y','Värden eller uttryck']],x:['MIN(10,20)   10','MIN(V0+1,10)  räknar upp till 10']},
+{n:'MAX',c:'mat',s:'MAX(X,Y)',d:'Ger det största av X och Y.',p:[['X, Y','Värden eller uttryck']],x:['MAX(10,20)   20']},
+{n:'ABS',c:'mat',s:'ABS(X)',d:'Absolutbelopp – tar bort minustecknet.',x:['ABS(-5)   5','ABS(A-B)>2   avvikelse större än 2']},
+{n:'DIV',c:'mat',s:'DIV(X,Y)',e:1,d:'Kvoten vid heltalsdivision av X med Y.',x:['DIV(5,2)   2']},
+{n:'MOD',c:'mat',s:'MOD(X,Y)',e:1,d:'Resten vid heltalsdivision av X med Y.',x:['MOD(5,2)   1','MOD(VECKA,2)=0   jämn vecka']},
+{n:'AVRUNDA',c:'mat',s:'AVRUNDA(X,Y)',e:1,d:'Avrundar X till Y decimaler.',p:[['X','Värde'],['Y','Antal decimaler']],x:['AVRUNDA(25.224,2)   25.22','AVRUNDA(25.225,2)   25.23']},
+{n:'ROT',c:'mat',s:'ROT(X)',d:'Kvadratroten ur X.',x:['ROT(9)   3']},
+{n:'LOG',c:'mat',s:'LOG(X)',d:'Logaritm av X.',x:['LOG(10)   1'],o:'Handboken kallar den naturlig logaritm, men exemplet LOG(10) = 1 stämmer med 10-logaritm. Kontrollera i simuleringsläget innan du bygger på den.'},
+{n:'SIN COS TAN',k:['SIN','COS','TAN'],c:'mat',s:'SIN(X)  COS(X)  TAN(X)',d:'Sinus, cosinus och tangens. Argumentet anges i radianer.',x:['SIN(PI/2)   1','COS(PI/3)   0.5','TAN(PI/4)   1']},
+{n:'ASIN ACOS ATAN',k:['ASIN','ACOS','ATAN'],c:'mat',s:'ASIN(X)  ACOS(X)  ATAN(X)',d:'Arcusfunktioner. Svaret ges i radianer.',x:['ASIN(1)    1.5708','ATAN(1)    PI/4']},
+{n:'SIND COSD TAND',k:['SIND','COSD','TAND'],c:'mat',s:'SIND(X)  COSD(X)  TAND(X)',e:1,d:'Sinus, cosinus och tangens med argumentet i grader.',x:['SIND(90)   1','COSD(60)   0.5']},
+{n:'ASIND ACOSD ATAND',k:['ASIND','ACOSD','ATAND'],c:'mat',s:'ASIND(X)  ACOSD(X)  ATAND(X)',e:1,d:'Arcusfunktioner med svaret i grader.',x:['ASIND(1)   90','ATAND(1)   45']},
+/* Logik */
+{n:'ALT',c:'log',s:'ALT(A,X,Y)',d:'Väljer värde: om A är sant ges X, annars Y. Används till allt från tvångsstyrning till val av börvärde.',p:[['A','Villkor'],['X','Värde när A är TILL'],['Y','Värde när A är FRÅN']],x:['ALT(A,12,14)   12 om A är TILL, annars 14','ALT(A,70,-1)   tvångsstyr regulator till 70 %']},
+{n:'MINNE',c:'log',s:'MINNE(S,R)',d:'Minne med set och reset. S sätter minnet till 1, R nollställer det. Är båda 0 behålls värdet; är båda 1 ges 1.',p:[['S','Set – sätter minnet'],['R','Reset – nollställer minnet']],x:['MINNE(A<10,A>12)   låggräns 10 med 2 graders hysteres']},
+{n:'V0',c:'log',s:'V0',d:'Villkorets eget värde från förra beräkningen. Gör det möjligt att bygga räknare, rampar och integrerande funktioner.',x:['MIN(V0+1,10)   räknar 0→10 på 10 s'],o:'Villkor beräknas normalt 1 gång/s. Servern kan ställas på 1, 2, 5 eller 10 ggr/s, och då går räknaren snabbare.'},
+{n:'VIPPA',c:'log',s:'VIPPA(X)',d:'Varannangångsfunktion. Varje gång X går från 1 till 0 växlar resultatet mellan 0 och 1.',x:['VIPPA(A)   tryckknapp A slår av/på'],o:'Definition: PULSR(X,0,0,0,2).'},
+{n:'PULSR',c:'log',s:'PULSR(U,N,R,S,A)',d:'Pulsräknare. Räknar upp eller ner på fallande flank, kan nollställas, förinställas och räkna runt.',p:[['U','Uppräkning när U går 1→0'],['N','Nedräkning när N går 1→0'],['R','Reset: 1 sätter värdet till 0'],['S','Sätter värdet när S>0 och R=0'],['A','Maxvärde, räknar till A-1 och börjar om. Kan utelämnas']],x:['PULSR(A,0,B,C*4)   A räknar upp, B nollställer, C sätter till 4']},
+{n:'BITTEST',c:'log',s:'BITTEST(V,B)',d:'Kontrollerar om bit nummer B (1–32) är satt i värdet V. Bra för statusord från Modbus.',p:[['V','Värde'],['B','Bitnummer 1–32']],x:['BITTEST(42,2)   1  (42 = 101010)','BITTEST(42,3)   0']},
+/* Tid */
+{n:'TID',c:'tid',s:'TID(M,X)',d:'Tillslagsfördröjning. Resultatet blir TILL först när X varit TILL i M minuter.',p:[['M','Tid i minuter (sekunder = s/60)'],['X','Insignal']],x:['TID(10,A)      10 min fördröjning','TID(5/60,B)    5 s fördröjning']},
+{n:'FTID',c:'tid',s:'FTID(M,X)',d:'Frånslagsfördröjning. Resultatet ligger kvar TILL i M minuter efter att X gått FRÅN – t.ex. eftergång.',p:[['M','Tid i minuter (sekunder = s/60)'],['X','Insignal']],x:['FTID(180,A)    3 timmar','FTID(5/60,B)   5 s']},
+{n:'TIMER',c:'tid',s:'TIMER(M,X)',e:1,d:'Timer. När X går 0→1 startar den och visar kvarvarande minuter, med start från M. En ny puls medan den är aktiv stänger av den och ger 0.',p:[['M','Timerns längd i minuter'],['X','Startpuls']],x:['TIMER(60,A)>0   forcerad drift 60 min med knapp A']},
+{n:'FILTER',c:'tid',s:'FILTER(S,X)',d:'Filtrerar (dämpar) insignalen X med tidskonstanten S sekunder.',p:[['S','Tidskonstant i sekunder'],['X','Insignal']],x:['FILTER(3,A)','FILTER(60,A)   dämpad utetemperatur']},
+{n:'PULS',c:'tid',s:'PULS(TM,FM)',d:'Pulsgenerator. Ligger TILL i TM minuter och FRÅN i FM minuter, om och om igen.',p:[['TM','Till-tid i minuter'],['FM','Från-tid i minuter']],x:['PULS(10/60,30/60)   10 s till, 30 s från','PULS(2,3)           2 min till, 3 min från'],o:'I LS920 får PULS inte kombineras med andra uttryck i samma villkor. Handbokens exempel är skrivna som TID(…), men avser PULS.'},
+{n:'MPULS',c:'tid',s:'MPULS(M)',d:'Symmetrisk puls med periodtid M minuter – lika länge TILL som FRÅN. M ska vara större än 1.',x:['MPULS(2)   2 min till, 2 min från (enligt handboken)']},
+{n:'INTER',c:'tid',s:'INTER(M,X)',d:'Intermittent drift. Under varje period på M minuter är resultatet TILL en andel av tiden som motsvarar X i procent. Under 2 % blir det alltid FRÅN, över 98 % alltid TILL. M ska vara större än 1.',p:[['M','Periodtid i minuter'],['X','Styrsignal 0–100 %']],x:['INTER(10,A)   A=50 → 5 min till, 5 min från','INTER(10,A)   A=75 → 7:30 till, 2:30 från']},
+{n:'VX',c:'tid',s:'VX(A,M)',d:'Driftväxling. Räknar 0, 1, … A-1 och stegar vidare var M:e minut. Med A=2 växlar den mellan 0 och 1, t.ex. för tvillingpumpar.',p:[['A','Antal lägen'],['M','Minuter mellan växlingar (>1)']],x:['VX(2,10080)   växlar en gång i veckan','VX(4,5)       0–3, steg var 5:e minut']},
+/* Gränser */
+{n:'LGRÄNS',c:'gr',s:'LGRÄNS(G,X,H)',d:'Låggräns med hysteres. TILL när X understiger G, FRÅN när X överstiger G+H. Mellan dem behålls läget.',p:[['G','Gränsvärde'],['X','Mätvärde'],['H','Hysteres']],x:['LGRÄNS(12,A,2)   TILL under 12, FRÅN över 14'],o:'Definition: MINNE(X<G,X>G+H)&STAB – hålls därför FRÅN de första 10 s efter omstart.'},
+{n:'HGRÄNS',c:'gr',s:'HGRÄNS(G,X,H)',d:'Höggräns med hysteres. TILL när X överstiger G, FRÅN när X understiger G−H.',p:[['G','Gränsvärde'],['X','Mätvärde'],['H','Hysteres']],x:['HGRÄNS(50,A,5)   TILL över 50, FRÅN under 45'],o:'Definition: MINNE(X>G,X<G-H)&STAB.'},
+{n:'BEGR',c:'gr',s:'BEGR(L,H,X)',d:'Begränsar X till intervallet L–H.',p:[['L','Låggräns'],['H','Höggräns'],['X','Värde']],x:['BEGR(20,60,90)   60','BEGR(20,60,10)   20','BEGR(20,60,40)   40'],o:'Definition: MIN(MAX(L,X),H).'},
+{n:'KURVA',c:'gr',s:'KURVA(X,typ,x1,y1,x2,y2…)',d:'Kurva med upp till 6 brytpunkter. Räknar fram ett värde ur X, t.ex. framledningstemperatur ur utetemperatur.',p:[['X','Insignal (kurvans x-värde)'],['typ','1 ingen begränsning, 2 max, 3 min, 4 min och max'],['x1…x6','X-koordinater'],['y1…y6','Y-koordinater']],x:['KURVA(A,4,0,0,25,50,50,100)','  A=15 → 30,  A=-10 → 0,  A=130 → 100']},
+{n:'FRYS',c:'gr',s:'FRYS(G,D,T,R)',d:'Frysskydd. När frysskyddsgivaren T närmar sig gränsen G öppnar utgången successivt: från regulatorns värde vid G+D till 100 % vid G.',p:[['G','Frysskyddsgräns'],['D','Grader före gränsen där skyddet börjar'],['T','Frysskyddsgivare'],['R','Regulatorns värde']],x:['FRYS(A,4,B,C)','  A=7, C=34: B=9 → 50,  B=8 → 75,  B=7 → 100'],o:'Definition: MAX(R,KURVA(T,4,G+D,0,G,100)).'},
+/* Steg */
+{n:'STEG',c:'steg',s:'STEG(A,S,R)',d:'Delar upp en styrsignal R (0–100 %) i A digitala steg. Ger TILL för steg S när signalen räcker.',p:[['A','Antal steg'],['S','Detta stegs nummer (1…)'],['R','Styrsignal 0–100 %']],x:['STEG(4,1,A)   kylmaskin 1','STEG(4,2,A)   kylmaskin 2'],o:'Definition: (A+1)*0.01*R>S.'},
+{n:'STEGVX',c:'steg',s:'STEGVX(A,S,V,R)',d:'Som STEG, men startordningen roteras med växlingsvärdet V, t.ex. från VX(A,M).',p:[['A','Antal steg'],['S','Detta stegs nummer'],['V','Växlingsvärde'],['R','Styrsignal 0–100 %']],x:['STEGVX(4,1,B,A)   B = VX(4,10080)'],o:'Handbokens exempel skriver STEG(4,1,B,A), men avser STEGVX.'},
+{n:'STEGD',c:'steg',s:'STEGD(A,R)',d:'Ger antalet inkopplade steg (0 till A+1) ur styrsignalen R. Används tillsammans med BSTEG1A–BSTEG4.',p:[['A','Antal steg'],['R','Styrsignal 0–100 %']],x:['STEGD(15,100)   16','STEGD(15,50)    8','STEGD(15,0)     0'],o:'Definition: (A+1)*0.01*R.'},
+{n:'BSTEG1A–BSTEG4',k:['BSTEG1A','BSTEG1B','BSTEG2','BSTEG3','BSTEG4'],c:'steg',s:'BSTEG1A(S) BSTEG1B(S) BSTEG2(S) BSTEG3(S) BSTEG4(S)',d:'Delar upp ett stegvärde S från STEGD i binära steg, t.ex. elvärme 1, 2, 4 och 8 kW. Steg 1 delas i två villkor (1A och 1B) som kombineras med e.',p:[['S','Stegvärde, t.ex. från STEGD(15,R)']],x:['V1: STEGD(15,R)','1 kW: V2eV3 där V2=BSTEG1A(A), V3=BSTEG1B(A)','2 kW: BSTEG2(A)   4 kW: BSTEG3(A)   8 kW: BSTEG4(A)'],o:'Vid tre effektsteg används STEGD(7,R), vid två STEGD(3,R).'},
+{n:'BSTEG',c:'steg',s:'BSTEG(A,S,R)',d:'Binär steginkoppling i ett enda uttryck per steg, för upp till 32 binärt viktade steg.',p:[['A','Antal steg (1–32)'],['S','Detta steg'],['R','Styrsignal 0–100 %']],x:['BSTEG(3,1,A)   1 kW-steget','BSTEG(3,3,A)   4 kW-steget, TILL från ca 50 %']},
+{n:'TVILLP',c:'steg',s:'TVILLP(V,T,M,F)',d:'Tvillingpumpar. Pumpen går om startvillkoret T är TILL och det är dess tur (V), eller om andra pumpen har fel (F). Motionsvillkoret M startar alltid.',p:[['V','Driftväxling, t.ex. VX(2,M)'],['T','Startvillkor'],['M','Motionsvillkor'],['F','Fel på andra pumpen']],x:['P1: TVILLP(A,B,C,D)','P2: TVILLP(iA,B,C,D)'],o:'Definition: (VeF)&TeM.'},
+/* Luft */
+{n:'MTRYCK',c:'luft',s:'MTRYCK(T)',d:'Mättningstryck för vattenånga vid temperaturen T °C, i Pa.',x:['MTRYCK(10)   1224 Pa']},
+{n:'ABSFUKT',c:'luft',s:'ABSFUKT(T,F)',d:'Absolut fuktinnehåll i kg vatten per kg luft. Multiplicera med 1000 för g/kg.',p:[['T','Temperatur °C'],['F','Relativ fuktighet %']],x:['ABSFUKT(25,80)   0.016','ABSFUKT(A,B)*1000   g/kg']},
+{n:'DAGGP',c:'luft',s:'DAGGP(T,F)',d:'Daggpunkt i °C, alltså den temperatur där fukten börjar kondensera.',p:[['T','Temperatur °C'],['F','Relativ fuktighet %']],x:['DAGGP(20,40)   5.96']},
+{n:'VGRAD',c:'luft',s:'VGRAD(T1,T2,T3)',d:'Temperaturverkningsgrad för värmeåtervinning, i %.',p:[['T1','Uteluft'],['T2','Uteluft efter VVX'],['T3','Frånluft före VVX']],x:['VGRAD(A,B,C)   A=0, C=20: B=10 → 50 %'],o:'Definition: 100*(T2-T1)/(T3-T1).'},
+{n:'TIDOPT',c:'luft',s:'TIDOPT(N,T,S,I,B,O,V,F)',d:'Starttidsoptimering. Ger hur många minuter före utsatt tid värmen behöver starta. Används som negativ startförskjutning i en tidkanal.',p:[['N','Löpnummer 1–5, unikt per PLC'],['T','Byggnadens tröghet 1–10'],['S','Startvillkor (TILL under uppvärmning)'],['I','Innetemperatur'],['B','Börvärde inne'],['O','Utetemperatur'],['V','Vind m/s'],['F','Relativ fukt %']],x:['Startvillkor: MINNE(FTID(10/60,iA)&A,(B>C))&A','Startförskjutning: ALT(C,V0,-MAX(A,B))'],o:'Fungerar bara i Avalon W16 och äldre.'},
+/* Medel */
+{n:'MEDEL',c:'medel',s:'MEDEL(X,H,A)',e:1,d:'Medelvärdet av objektet X de senaste H timmarna, ur objektets trend. Räknas om var 10:e minut. Kan det inte beräknas ges A.',p:[['X','Objekt (inte uttryck)'],['H','Timmar bakåt, högst 168'],['A','Reservvärde (objekt)']],x:['MEDEL(A,24,A)   dygnsmedel av utetemperatur']},
+{n:'BMEDEL',c:'medel',s:'BMEDEL(X,H,A,B)',e:1,d:'Som MEDEL, men räknar bara den tid då det digitala objektet B är TILL. Sätt i framför B för att räkna när B är FRÅN.',p:[['X','Objekt'],['H','Timmar bakåt, högst 168'],['A','Reservvärde'],['B','Digitalt objekt som styr beräkningen']],x:['BMEDEL(A,24,A,B)    medel under drift','BMEDEL(A,24,A,iB)   medel under stillestånd']},
+{n:'Beräkningsingång',k:[],c:'medel',s:'Medelvärde · Maxvärde · Minvärde · Summa',d:'Villkor med beräkningsingång räknar medel-, max-, min- eller summavärde över alla objekt med en viss kategori i en viss beräkningsgrupp. Medelvärdet kan rensas från extremvärden, angivet i %.',x:['Kategori Rumstemperatur + beräkningsgrupp LB01 → medeltemperatur i rummen']},
+/* Prognos & Aveny */
+{n:'PROGNOS_TEMP',c:'prog',s:'PROGNOS_TEMP(H,A)',e:1,d:'Prognosens utetemperatur H timmar framåt. Är prognosen inaktuell ges A.',p:[['H','Timmar från nu'],['A','Reservvärde']],x:['PROGNOS_TEMP(6,A)   temperatur om 6 h, annars givaren A']},
+{n:'PROGNOS_FUKT',c:'prog',s:'PROGNOS_FUKT(H,A)',e:1,d:'Prognosens relativa fuktighet i %.',p:[['H','Timmar från nu'],['A','Reservvärde']],x:['PROGNOS_FUKT(3,60)']},
+{n:'PROGNOS_VINDH',c:'prog',s:'PROGNOS_VINDH(H,A)',e:1,d:'Prognosens vindhastighet i m/s.',p:[['H','Timmar från nu'],['A','Reservvärde']],x:['PROGNOS_VINDH(0,0)']},
+{n:'PROGNOS_VINDR',c:'prog',s:'PROGNOS_VINDR(H,A)',e:1,d:'Prognosens vindriktning i grader 0–360.',p:[['H','Timmar från nu'],['A','Reservvärde']],x:['PROGNOS_VINDR(0,0)']},
+{n:'PROGNOS_SOL',c:'prog',s:'PROGNOS_SOL(H,A)',e:1,d:'Molnighet enligt prognosen: 100 är klart, 0 är mulet.',p:[['H','Timmar från nu'],['A','Reservvärde']],x:['PROGNOS_SOL(2,50)>70   sol väntas om 2 h']},
+{n:'PROGNOS_NEDERBÖRD',c:'prog',s:'PROGNOS_NEDERBÖRD(H)',e:1,d:'Prognosens nederbörd i mm under timmen H timmar fram.',p:[['H','Timmar från nu']],x:['PROGNOS_NEDERBÖRD(1)>0.5']},
+{n:'AVENY_START',c:'prog',s:'AVENY_START(A)',e:1,d:'Minuter kvar till nästa bokning av rum A i Aveny. Ger 0 under pågående bokning.',p:[['A','Rum 1, 2 eller 3']],x:['AVENY_START(1)<90   börja värma 90 min före']},
+{n:'AVENY_VÄRDE',c:'prog',s:'AVENY_VÄRDE(A)',e:1,d:'Börvärde eller funktion för nästa bokning: −3 städtemperatur, −2 ingen värme, −1 stabil luftfukt, 0 standardbörvärde, >0 angivet börvärde.',p:[['A','Rum 1, 2 eller 3']],x:['ALT(AVENY_VÄRDE(1)>0,AVENY_VÄRDE(1),B)']},
+/* Kommunikation */
+{n:'SLINGAKOM',c:'kom',s:'SLINGAKOM(P,S)',e:1,d:'TILL om något objekt på slinga S för protokollet P har kommunikationsfel.',p:[['P','MODBUS, MBUS, OPCUA, CARBON, UCM, SNMP eller MQTT'],['S','Slingnummer']],x:['SLINGAKOM(CARBON,1)','SLINGAKOM(MODBUS,3)']},
+{n:'ENHETKOM',c:'kom',s:'ENHETKOM(P,S,E)',e:1,d:'TILL om enhet E på slinga S för protokollet P har kommunikationsfel.',p:[['P','Protokoll'],['S','Slingnummer'],['E','Enhets- eller modulnummer']],x:['ENHETKOM(CARBON,1,23)','ENHETKOM(MBUS,5,11)']},
+/* Överstyrning */
+{n:'KVITTOBJEKT',c:'over',s:'KVITTOBJEKT(O,T)',e:1,d:'Kvitterar objektet O när T går från FRÅN till TILL – för fjärrkvittering.',p:[['O','Objekt som ska kvitteras'],['T','Kvitteringspuls']],x:['KVITTOBJEKT(A,B)   A = larm, B = kvitteringsknapp']},
+{n:'AUTOOBJEKT',c:'over',s:'AUTOOBJEKT(O,T)',e:1,d:'Sätter objektet O i Auto när T går från FRÅN till TILL.',p:[['O','Objekt'],['T','Triggerpuls']],x:['AUTOOBJEKT(A,B)   A = analog ut, B = återställningsknapp']},
+{n:'MANOBJEKT',c:'over',s:'MANOBJEKT(O,V,T)',e:1,d:'Sätter objektet O i manuellt läge med värdet V när T går från FRÅN till TILL.',p:[['O','Objekt'],['V','Manuellt värde'],['T','Triggerpuls']],x:['MANOBJEKT(A,B,C)']},
+{n:'RESSTAT',c:'over',s:'RESSTAT(ID,0,R)',d:'Nollställer drifttidsmätningen för ett objekt när reset-pulsen R kommer. Mittparametern ska alltid vara 0.',p:[['ID','Avalon W16/W15/150: objektnummer utan N. Evo PLC: koppla objektet till en ingång'],['0','Alltid 0'],['R','Reset-puls']],x:['Avalon: RESSTAT(144,0,A)','Evo PLC: RESSTAT(A,0,B)']},
+/* Systemfunktioner – larm */
+{n:'LARM',k:['LARM'],c:'slarm',s:'LARM   LARM0–LARM6',d:'TILL när det finns bestående larm i PLC:n eller systemet. Med siffra gäller det bara en larmklass (1 = A … 6 = F).',x:['LARM1   bestående A-larm','LARM4   bestående D-larm']},
+{n:'KV',c:'slarm',s:'KV   KV0–KV6',d:'TILL när det finns okvitterade larm, totalt eller för en larmklass.',x:['KV      okvitterat larm, alla klasser','KV1     okvitterat A-larm']},
+{n:'LOK',c:'slarm',s:'LOK   LOK0–LOK6',d:'TILL när det finns larm som är både bestående och okvitterade.',x:['LOK1']},
+{n:'LEK',c:'slarm',s:'LEK   LEK0–LEK6',d:'TILL när det finns larm som är bestående eller okvitterade.',x:['LEK1   summalarmlampa för A-larm']},
+{n:'NLARM',c:'slarm',s:'NLARM   NLARM0–NLARM6',d:'Ger en puls på ca 10 s vid varje nytt larm, totalt eller per klass. Bra för att starta en siren eller blixtljus.',x:['NLARM1   puls vid nytt A-larm']},
+/* Allmänna */
+{n:'TILL / FRÅN',c:'sallm',s:'TILL   FRÅN',d:'Konstanter som alltid är TILL respektive FRÅN.',x:['ALT(A,TILL,FRÅN)']},
+{n:'PI',c:'sallm',s:'PI',d:'Talet π (3.14).',x:['SIN(PI/2)']},
+{n:'STAB',c:'sallm',s:'STAB',d:'FRÅN de första 10 sekunderna efter att PLC:n laddats om eller startat efter strömavbrott, sedan TILL. Används för att undvika falska larm och tillslag vid uppstart.',x:['A&STAB']},
+{n:'BLOCK',c:'sallm',s:'BLOCK',e:1,d:'Stänger av autostyrningen på en Modbus-manöver eller Modbus analog ut, så att objektet bara läser registret.',x:['ALT(A,BLOCK,50)   skriv 50 när A är FRÅN, läs bara när A är TILL'],o:'Finns i Evo-enheter från paket 19.6.26.0.'},
+{n:'US',c:'sallm',s:'US',e:1,d:'Tvingar en ny skrivning till registret för en manöver eller analog ut via t.ex. Modbus, även om värdet redan stämmer.',x:['ALT(A,US,B)   A = puls när värdet ska skickas, B = värdet']},
+{n:'MAN',c:'sallm',s:'MAN  MANM  MANU  MANS  MANT',d:'TILL när något objekt står i manuellt läge. MAN gäller alla; MANM manöver, MANU analog ut, MANS ställvärden, MANT tidkanaler.',x:['MAN   larm/indikering "objekt i hand"']},
+{n:'FORC',c:'sallm',s:'FORC  FORCA  FORCI  FORCV  FORCR  FORCL  FORCK',d:'TILL när något objekt är forcerat. FORC gäller alla; A analog in, I indikering, V villkor, R regulator, L larm, K styrkurva.',x:['FORC']},
+{n:'PC / DUC',c:'sallm',s:'PC   DUC',d:'PC är TILL i en PC och FRÅN i en PLC; DUC är tvärtom.',x:['ALT(DUC,A,B)']},
+{n:'IR',c:'sallm',s:'IR',d:'TILL när en operatör står vid en Avalon med IR-detektor. Kan inte simuleras – forcera i stället.',x:['IR']},
+{n:'PCCON',c:'sallm',s:'PCCON',d:'TILL när en PC är ansluten mot PLC:n.',x:['PCCON']},
+{n:'SVRHZ',c:'sallm',s:'SVRHZ',d:'Hur många gånger per sekund programmet i enheten körs (1–10).',x:['SVRHZ']},
+{n:'KDxxx',c:'sallm',s:'KDxxx',d:'TILL vid kommunikationsfel mellan SCADA och PLC nummer xxx. Adresstypen ska vara Atlantis DHC för LS920/äldre Avalon och Evo SCADA för Evo-PLC.',x:['KD1   kommfel mot PLC 1']},
+{n:'SDxxx',c:'sallm',s:'SDxxx',d:'Laddningsstatus för PLC xxx (LS920 eller äldre Avalon): 1 editering mottagen, 2 sändning med omstart begärd, 3 sändning utan omstart begärd.',x:['SD001=0']},
+{n:'HDISK',c:'sallm',s:'HDISK   HDISKC   HDISKD',d:'Ledigt diskutrymme i MB – på programmets partition, på C: eller på D:.',x:['HDISK<2000   mindre än ca 2 GB kvar']},
+{n:'PROPTECH',c:'sallm',s:'PROPTECH',d:'TILL om alla anslutningar mot Proptech fungerar.',x:['iPROPTECH']},
+/* PLC- och kommfel */
+{n:'GFELR',c:'sfel',s:'GFELR',d:'TILL när givarfel registrerats i PLC:n (resistansgivare, 2–10 V och 4–20 mA).',x:['GFELR']},
+{n:'DDKOM',c:'sfel',s:'DDKOM',d:'Kommunikationsfel PLC till PLC: ett mottagarobjekt har inte fått nytt värde inom 40 min (LS920) eller 10 min (Avalon, Evo PLC).',x:['DDKOM']},
+{n:'BATT',c:'sfel',s:'BATT',d:'Batterifel. Endast LS920.',x:['BATT']},
+{n:'MKOM',c:'sfel',s:'MKOM',d:'Kommunikationsfel mot extern I/O – modulbärare, Carbon, Modbus m.m. I Avalon W16 och äldre efter 10 s (ändras med COMERRDELAY i Avalon.ini).',x:['MKOM']},
+{n:'DUCFEL',c:'sfel',s:'DUCFEL',d:'Summafel som bitkod: 1 batterifel, 2 kommfel PLC–PLC, 4 givarfel, 8 kommfel modulbärare. Koderna adderas.',x:['DUCFEL=5   batterifel + givarfel','BITTEST(DUCFEL,3)   givarfel']},
+{n:'xxxKOM',k:[],c:'sfel',s:'CARBONKOM  PACIOKOM  UCMKOM  MODBUSKOM  MBUSKOM  MQTTKOM  OPCUAKOM  SNMPKOM',e:1,d:'TILL vid kommunikationsfel mot någon enhet av respektive typ. För ett enskilt objekt används suffix W.',x:['MODBUSKOM','N45W   kommfel på objekt 45']},
+{n:'MODBUSMASTERS',c:'sfel',s:'MODBUSMASTERS',e:1,d:'Antal anslutna Modbus-mastrar när enheten är Modbus-slav.',x:['MODBUSMASTERS=0']},
+/* Kalender */
+{n:'ÅR MÅNAD DAG',k:[],c:'skal',s:'ÅR  MÅNAD  DAG  DAGNR  DATUM',d:'Datumdelar: år (4 siffror), månad 1–12, dag 1–31, dag på året 1–366 och datum som ÅÅMMDD.',x:['MÅNAD>4 & MÅNAD<10   sommarhalvår','DATUM=110522   2011-05-22']},
+{n:'VDAG',c:'skal',s:'VDAG   VARD   VECKA',d:'VDAG veckodag 1–7 (måndag = 1), VARD TILL på vardagar, VECKA veckonummer.',x:['A&VARD','VDAG=6   lördag']},
+{n:'MÅN–SÖN',k:[],c:'skal',s:'MÅN  TIS  ONS  TORS  FRE  LÖR  SÖN',d:'TILL på respektive veckodag.',x:['MÅN&TIMME=6']},
+{n:'HAFT / HELG',c:'skal',s:'HAFT   HELG   SPEC1  SPEC2  SPEC3',d:'TILL på helgaftnar, helgdagar respektive specialdag 1–3 enligt systemets kalender.',x:['A&iHELG']},
+{n:'TIMME',c:'skal',s:'TIMME  MINUT  SEK  KLOCKA',d:'Klockan: timme 0–23, minut 0–59, sekund 0–59 och KLOCKA som TTMMSS.',x:['TIMME>=22 e TIMME<6   natt','KLOCKA=163551']},
+{n:'SOL',c:'skal',s:'SOL   SOLH   SOLR',d:'SOL är TILL när solen är över horisonten, SOLH är solhöjden i grader (−90–90) och SOLR solriktningen (0 norr, 180 söder).',x:['iSOL   mörkt ute → belysning','SOLH>15 & SOLR>90 & SOLR<270   sol mot sydfasad']},
+{n:'PROGNOS / AVENY',k:[],c:'skal',s:'PROGNOS   PROGNOST   AVENY',e:1,d:'PROGNOS är TILL när en prognos uppdaterats senaste 24 h, PROGNOST ger prognosens ålder i timmar. AVENY är TILL när anslutningen mot Aveny fungerar.',x:['ALT(PROGNOS,PROGNOS_TEMP(6,A),A)']},
+/* Kopplingar och suffix */
+{n:'Kopplingar',k:[],c:'kopp',s:'Nxx  Txx  Vxx  Rxx  konstant  systemfunktion',d:'Ingångarna A–H i ett villkor kopplas till objekt (N), tidkanaler (T), villkor (V), regulatorer (R), konstanter eller systemfunktioner. Decimaltal skrivs med punkt. Högerklicka i kopplingsfältet för att se objektets suffix.',x:['N45     objekt 45','T10     tidkanal 10','V4      villkor 4','R10     regulator 10','15.5    konstant']},
+{n:'Suffix larm',k:[],c:'kopp',s:'Nxx  NxxA  NxxB  NxxC  NxxM  NxxW',d:'Larm: utan suffix = bestående larm, A okvitterat, B okvitterat och bestående, C okvitterat eller bestående, M forcerat, W kommfel.',x:['N45A   larmets kvitteringsstatus']},
+{n:'Suffix indikering',k:[],c:'kopp',s:'Nxx  NxxA  NxxM  NxxQ  NxxW',d:'Indikering: utan suffix = status, A förlänger korta pulser med 5 s (Avalon med CDI), M forcerat, Q drifttid i sekunder, W kommfel.',x:['N45Q/3600   drifttid i timmar']},
+{n:'Suffix manöver',k:[],c:'kopp',s:'Nxx  I  L  A  B  C  T  M  Q  W',d:'Manöver: utan suffix = status, I indikering till, L bestående konfliktlarm, A/B/C kvitteringsstatus som för larm, T timer kvar i minuter, M manuellt läge, Q drifttid i s, W kommfel.',x:['N45M   manöver i hand','N45I   driftindikering']},
+{n:'Suffix analog in',k:[],c:'kopp',s:'Nxx  A–L  M–O  Q  R  X  W',d:'Analog in: utan suffix = värdet. A/B/C gränslarm bestående, D/E/F okvitterat, G/H/I okvitterat och bestående, J/K/L okvitterat eller bestående. M/N/O inställt gränsvärde A/B/C. Q forcerat, R råvärde (Carbon), X givarfel, W kommfel.',x:['N45M   gränsvärde A','N45X   givarfel']},
+{n:'Suffix analog ut',k:[],c:'kopp',s:'Nxx  NxxA  NxxB  NxxM  NxxW',d:'Analog ut: utan suffix = värdet, A öka-relä TILL, B minska-relä TILL (öka/minska), M manuellt läge, W kommfel.',x:['N45M']},
+{n:'Suffix puls',k:[],c:'kopp',s:'Nxx  A  B  C  D  M  W',d:'Puls: utan suffix = mätarställning. A momentan effekt/flöde, B 15 min, C 30 min, D 60 min. kWh ger W, MWh ger kW, m³ ger l/s. M forcerat, W kommfel.',x:['N45A   momentan effekt i W']},
+{n:'Suffix regulator',k:[],c:'kopp',s:'Rxx  RxxA–RxxH  RxxM',d:'Regulator: utan suffix = värdet 0–100 % före stegning, A–H respektive utgångssteg, M forcerat.',x:['R2B   utgång B']},
+{n:'Suffix tidkanal',k:[],c:'kopp',s:'Txx  A  B  C  D  E  M',d:'Tidkanal: utan suffix = 0/1, A status utan fördröjning, B datumstyrning (−1 om ingen), C aktiv tid 1–4, D minuter till nästa start, E minuter till nästa stopp, M forcerat.',x:['T10D<60   mindre än en timme till start']},
+{n:'Suffix villkor',k:[],c:'kopp',s:'Vxx  VxxM',d:'Villkor: utan suffix = villkorets värde, M forcerat.',x:['V10M']}
+];
+F.forEach((f,i)=>{f.id=i;if(!f.k)f.k=[f.n]});
+
+/* ---------- Bibliotek ---------- */
+const TYP={ex:'Villkorsexempel',fb:'Funktionsbeskrivning',faq:'Vanlig fråga'};
+const LIB=[
+{t:'ex',h:'Tvångsstyr regulator till fast värde',d:'Regulatorn ställs på 70 % när manövern är TILL och reglerar själv när den är FRÅN. Kopplas till regulatorns fält Tvångsstyrning.',in:[['A','Manöver (tvångsstyrning)']],ut:'ALT(A,70,-1)',f:['ALT']},
+{t:'ex',h:'Rampa upp varvtalsstyrd fläkt',d:'Efter en startpuls på ca 2 s rampar regulatorn upp 1 % per sekund till 70 %, sedan tar regleringen över. Kopplas till Tvångsstyrning.',in:[['A','Startpuls (manöver)']],ut:'ALT(A,0,ALT((V0>=0)&(V0<=70),V0+1,-1))',f:['ALT','V0']},
+{t:'ex',h:'Låggräns med hysteres',d:'TILL under 10 °C och FRÅN först över 12 °C. Båda skrivsätten ger samma funktion; LGRÄNS hålls dessutom FRÅN 10 s efter omstart.',in:[['A','Utetemperatur']],ut:'LGRÄNS(10,A,2)\n— eller —\nMINNE(A<10,A>12)',f:['LGRÄNS','MINNE']},
+{t:'ex',h:'Frysskydd på värmeventil',d:'Ventilen tvingas successivt upp när temperaturen i värmebatteriet närmar sig larmgränsen, med start 4 grader innan.',in:[['A','Inställd frysgräns'],['B','Temperatur värmebatteri'],['C','Regulatorutgång värmeventil']],ut:'FRYS(A,4,B,C)',f:['FRYS']},
+{t:'ex',h:'Elradiator med intermittent drift',d:'En till/från-radiator styrs proportionellt av regulatorn med 10 minuters periodtid.',in:[['A','Regulator 0–100 %']],ut:'INTER(10,A)',f:['INTER']},
+{t:'ex',h:'Fyra kylmaskiner i sekvens',d:'Ett villkor per kylmaskin. Byt den andra siffran för varje steg.',in:[['A','Regulator kyla']],ut:'STEG(4,1,A)\nSTEG(4,2,A)\nSTEG(4,3,A)\nSTEG(4,4,A)',f:['STEG']},
+{t:'ex',h:'Kylmaskiner med veckovis driftväxling',d:'Startordningen roteras en gång i veckan (10 080 min) så att drifttiden fördelas.',in:[['A','Regulator kyla'],['B','Villkor: VX(4,10080)']],ut:'STEGVX(4,1,B,A)\nSTEGVX(4,2,B,A)\nSTEGVX(4,3,B,A)\nSTEGVX(4,4,B,A)',f:['STEGVX','VX']},
+{t:'ex',h:'Tvillingpumpar med växling och motion',d:'Pumparna växlar varje vecka och reserven startar vid fel. Motionsvillkoret kör pumpen även när den inte behövs.',in:[['A','Växling: VX(2,10080)'],['B','Startvillkor'],['C','Motionsvillkor'],['D','Larm andra pumpen']],ut:'P1: TVILLP(A,B,C,D)\nP2: TVILLP(iA,B,C,D)',f:['TVILLP','VX']},
+{t:'ex',h:'Binär elvärme 1+2+4+8 kW',d:'Regulatorn delas i 15 effektsteg. V1 räknar ut stegvärdet, de övriga villkoren styr varsin kontaktor med V1 på ingång A.',in:[['R','Regulator elvärme'],['A','V1 (stegvärde)']],ut:'V1:    STEGD(15,R)\n1 kW:  V2eV3  (V2=BSTEG1A(A), V3=BSTEG1B(A))\n2 kW:  BSTEG2(A)\n4 kW:  BSTEG3(A)\n8 kW:  BSTEG4(A)',f:['STEGD','BSTEG1A','BSTEG2']},
+{t:'ex',h:'Eftergång på fläkt',d:'Fläkten fortsätter 10 minuter efter att tidkanalen gått FRÅN.',in:[['A','Tidkanal']],ut:'FTID(10,A)',f:['FTID']},
+{t:'ex',h:'Fördröjd start av pump',d:'Pumpen startar 30 sekunder efter att fläkten fått driftindikering.',in:[['A','Driftindikering fläkt']],ut:'TID(30/60,A)',f:['TID']},
+{t:'ex',h:'Blockera larm vid uppstart',d:'Kopplas till larmblockering. Larmet blockeras tills aggregatet gått 5 minuter, och även när det står stilla.',in:[['A','Driftindikering aggregat']],ut:'iTID(5,A)',f:['TID']},
+{t:'ex',h:'Cirkulationspump efter utetemperatur',d:'Pumpen går när utetemperaturen är under 12 °C (2 graders hysteres) och har 10 minuters eftergång.',in:[['A','Utetemperatur']],ut:'FTID(10,LGRÄNS(12,A,2))',f:['FTID','LGRÄNS']},
+{t:'ex',h:'Forcerad drift med knapp',d:'En tryckknapp ger 60 minuters forcerad drift, eller tidkanalen. Ett nytt tryck under drift avbryter.',in:[['A','Tidkanal'],['B','Tryckknapp (indikering)']],ut:'AeTIMER(60,B)>0',f:['TIMER'],evo:1},
+{t:'ex',h:'Fjärrkvittering av larm',d:'Larmet kvitteras när kvitteringsmanövern går till.',in:[['A','Larmobjekt'],['B','Manöver för fjärrkvittering']],ut:'KVITTOBJEKT(A,B)',f:['KVITTOBJEKT'],evo:1},
+{t:'ex',h:'Återställ analog ut till Auto',d:'Ställer tillbaka en handställd ventil i Auto när återställningsmanövern går till.',in:[['A','Analog ut'],['B','Manöver för återställning']],ut:'AUTOOBJEKT(A,B)',f:['AUTOOBJEKT'],evo:1},
+{t:'ex',h:'Skriv bara till Modbus när det behövs',d:'Kopplas till Auto på en Modbus-manöver eller analog ut. Med A FRÅN skrivs 50, med A TILL läses registret bara.',in:[['A','Villkor för att släppa styrningen']],ut:'ALT(A,BLOCK,50)',f:['ALT','BLOCK'],evo:1},
+{t:'ex',h:'Tvinga cyklisk skrivning till Modbus',d:'Vissa enheter vill få värdet skickat med jämna mellanrum. A ger en puls varje gång värdet ska skickas.',in:[['A','Puls, t.ex. PULS(1/60,59/60)'],['B','Värdet som ska skickas']],ut:'ALT(A,US,B)',f:['ALT','US','PULS'],evo:1},
+{t:'ex',h:'Kommunikationslarm per slinga',d:'Ett larm för Modbus-slinga 1 och ett för Carbon-slinga 1, med 2 minuters fördröjning.',in:[],ut:'TID(2,SLINGAKOM(MODBUS,1))\nTID(2,SLINGAKOM(CARBON,1))',f:['SLINGAKOM','TID'],evo:1},
+{t:'ex',h:'Verkningsgrad på värmeväxlare',d:'Visas i ett analog in-objekt eller används i larm för låg verkningsgrad.',in:[['A','Uteluft'],['B','Uteluft efter VVX'],['C','Frånluft före VVX']],ut:'VGRAD(A,B,C)',f:['VGRAD']},
+{t:'ex',h:'Prognosstyrd utetemperatur',d:'Använder prognosens temperatur sex timmar fram, och faller tillbaka på givaren när prognosen saknas.',in:[['A','Utetemperatur (givare)']],ut:'PROGNOS_TEMP(6,A)',f:['PROGNOS_TEMP'],evo:1},
+{t:'ex',h:'Dygnsmedel av utetemperatur',d:'Medelvärdet de senaste 24 timmarna, t.ex. för sommar/vinter-omkoppling.',in:[['A','Utetemperatur']],ut:'MEDEL(A,24,A)',f:['MEDEL'],evo:1},
+{t:'ex',h:'Framledning efter utekurva',d:'Min- och maxbegränsad kurva: 55 °C vid −20, 40 °C vid 0 och 25 °C vid +15.',in:[['A','Utetemperatur']],ut:'KURVA(A,4,-20,55,0,40,15,25)',f:['KURVA']},
+{t:'ex',h:'Räkna antal starter',d:'Räknar upp vid varje stopp (fallande flank) och nollställs med en knapp.',in:[['A','Driftindikering'],['B','Reset-knapp']],ut:'PULSR(A,0,B,0)',f:['PULSR']},
+{t:'ex',h:'Nattbelysning när det är mörkt',d:'Belysningen tänds när solen gått ner, men bara när tidkanalen tillåter.',in:[['A','Tidkanal belysning']],ut:'A&iSOL',f:['SOL']},
+{t:'fb',h:'Ventilationsaggregat LB01',d:'Mall för funktionsbeskrivning av ett FTX-aggregat.',body:'LB01 startar via tidkanal eller med forceringsknapp (60 min). Frånluftsfläkten startar först och tilluftsfläkten 30 s senare efter driftindikering.\n\nTilluftstemperaturen regleras i sekvens: värmeåtervinning, därefter värmebatteri. Börvärdet följer frånluftstemperaturen enligt kurva.\n\nFrysskydd: när returvattnet i värmebatteriet närmar sig frysgränsen öppnar värmeventilen successivt, med start 4 °C före gränsen. Vid frysgräns stoppar aggregatet och larm A ges.\n\nLarm blockeras de första 5 minuterna efter start. Eftergång på fläktarna 2 minuter vid stopp.',f:['FRYS','TID','FTID','TIMER']},
+{t:'fb',h:'Värmesystem VS1',d:'Mall för radiatorkrets med shuntventil och cirkulationspump.',body:'Framledningstemperaturen regleras efter utetemperaturen enligt inställbar kurva (styrkurva).\n\nCirkulationspumpen går när utetemperaturen understiger 12 °C med 2 °C hysteres, och har 10 minuters eftergång. Pumpen motioneras 5 minuter en gång per vecka under sommarstopp.\n\nVid driftfel på pumpen ges B-larm. Givarfel på framledningsgivaren ger B-larm och ventilen ställs i 30 %.',f:['KURVA','LGRÄNS','FTID']},
+{t:'fb',h:'Tvillingpumpar P1/P2',d:'Mall för driftväxlande tvillingpumpar.',body:'Pumparna P1 och P2 driftväxlar en gång per vecka. Om den gående pumpen löser ut startar reservpumpen automatiskt och B-larm ges.\n\nPumparna motioneras vid stillestånd. Drifttid räknas per pump och kan nollställas från överbilden.',f:['TVILLP','VX','RESSTAT']},
+{t:'fb',h:'Kylproduktion KB1',d:'Mall för stegvis kylmaskinsdrift.',body:'Kylbehovet beräknas av en regulator mot köldbärarens framledning. Fyra kompressorsteg kopplas in i sekvens efter regulatorns utsignal, med veckovis växling av startordningen.\n\nKylan är blockerad vid utetemperatur under 12 °C och när ventilationen inte är i drift.',f:['STEGVX','VX','LGRÄNS']},
+{t:'fb',h:'Larmhantering och summalarm',d:'Mall för larmklasser och summalarm.',body:'A-larm är brådskande och skickas direkt till jour. B-larm hanteras under kontorstid.\n\nSummalarm A tänds vid bestående eller okvitterat A-larm (LEK1). Vid nytt A-larm ges en puls till blixtljus (NLARM1). Larm kan kvitteras från drift­bild eller med fjärrkvitteringsknapp.',f:['LEK','NLARM','KVITTOBJEKT']},
+{t:'faq',h:'Hur anger jag sekunder i TID och FTID?',d:'Tidsfunktionerna räknar i minuter. Dela antalet sekunder med 60: TID(10/60,A) är 10 sekunder. Samma sak gäller PULS.',f:['TID','FTID','PULS']},
+{t:'faq',h:'Hur skriver jag och, eller och icke?',d:'& är och, bokstaven e är eller och i framför en operand är icke. ^ är exklusivt eller och # betyder skilt från. Exempel: (AeB)&iC.',f:[]},
+{t:'faq',h:'I vilken ordning beräknas operatorerna?',d:'Först i (icke), sedan * och /, sedan + och −, sedan jämförelser (= # > <), sist ^, & och e i den ordningen. Använd parenteser när du är osäker.',f:[]},
+{t:'faq',h:'Hur många ingångar har ett villkor?',d:'Åtta, A–H. Varje ingång kan vara ett objekt (N), en tidkanal (T), ett villkor (V), en regulator (R), en systemfunktion eller en konstant. Behövs fler kan du kedja villkor via V-kopplingar.',f:[]},
+{t:'faq',h:'Hur kommer jag åt t.ex. kvitteringsstatus eller drifttid?',d:'Med suffix på kopplingen. N45A ger ett larms kvitteringsstatus, N45M manuellt läge och N45Q drifttid i sekunder. Högerklicka i kopplingsfältet i ED10 för att se vilka suffix objektet har.',f:[]},
+{t:'faq',h:'Vad betyder "endast Evo"?',d:'Funktionen finns bara i Evo-enheter (Evo SCADA, Evo PLC och Evo PAC) och fungerar inte i LS920, äldre Avalon eller Atlantis.',f:[]},
+{t:'faq',h:'Hur ofta beräknas villkoren?',d:'En gång per sekund som standard. Servern kan ställas på 1, 2, 5 eller 10 gånger per sekund. Upp till 20 objekt per enhet kan prioriteras och räknas då 10 gånger per sekund. Det påverkar allt som bygger på V0.',f:['V0','SVRHZ']},
+{t:'faq',h:'Hur testar jag ett villkor utan att ladda PLC:n?',d:'Starta simuleringsläget med F5. Där kan du ändra status och värden på objekten och se hur villkoren reagerar. Funktioner som IR går inte att simulera och måste forceras.',f:[]},
+{t:'faq',h:'Hur skriver jag decimaltal?',d:'Med punkt: 15.5. Komma skiljer parametrar åt i funktionsanrop.',f:[]},
+{t:'faq',h:'Hur övervakar jag kommunikationen på ett enskilt objekt?',d:'Använd suffix W på objektet, t.ex. N45W. För en hel slinga eller enhet finns SLINGAKOM och ENHETKOM, och för en hel protokolltyp t.ex. MODBUSKOM.',f:['SLINGAKOM','ENHETKOM']},
+{t:'faq',h:'Varför fungerar inte PULS i min LS920?',d:'I LS920 får PULS inte kombineras med andra uttryck i samma villkor. Lägg PULS i ett eget villkor och koppla det vidare med en V-koppling.',f:['PULS']},
+{t:'faq',h:'Hur gör jag hysteres utan LGRÄNS och HGRÄNS?',d:'Med MINNE: MINNE(A<10,A>12) blir TILL under 10 och FRÅN över 12. LGRÄNS och HGRÄNS är makron för just detta, plus STAB.',f:['MINNE','LGRÄNS','HGRÄNS']}
+];
+
+/* ---------- Tokens och länkning ---------- */
+const TOK={};
+F.forEach(f=>f.k.forEach(k=>{if(/^[A-ZÅÄÖ0-9_]+$/.test(k))TOK[k]=f.id}));
+const callNames=Object.keys(TOK).filter(k=>F[TOK[k]].s.includes(k+'(')).sort((a,b)=>b.length-a.length);
+const reFn=new RegExp('(?<![A-ZÅÄÖa-zåäö0-9_])('+callNames.join('|')+')(?=\\()','g');
+const fnBtn=name=>TOK[name]!=null?`<button class="fn" type="button" data-f="${TOK[name]}">${esc(name)}</button>`:'';
+
+function render(t){
+  let h=esc(t);
+  h=h.replace(reFn,m=>`<button class="fn" type="button" data-f="${TOK[m]}">${m}</button>`);
+  h=h.replace(/```[A-Za-zåäö]*\n?([\s\S]*?)```/g,(m,c)=>`<pre>${c.replace(/\n$/,'')}</pre>`);
+  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+  h=h.replace(/^#{1,4} (.+)$/gm,'<b>$1</b>');
+  return h;
+}
+
+/* ---------- Tillstånd ---------- */
+let typ='alla',openId=null,hist=[],busy=false;
+
+/* ---------- Snabbreferens ---------- */
+function norm(s){return String(s).toLowerCase()}
+function renderList(){
+  const q=norm($('rsok').value.trim());
+  const hit=f=>!q||norm(f.n+' '+f.s+' '+f.d+' '+(f.p||[]).map(p=>p.join(' ')).join(' ')).includes(q);
+  let html='';
+  for(const [c,lbl] of CAT){
+    const fs=F.filter(f=>f.c===c&&hit(f));
+    if(!fs.length)continue;
+    html+=`<div class="grp"><h4>${esc(lbl)}</h4>`+fs.map(f=>`<button class="it" type="button" data-f="${f.id}" ${f.id===openId?'aria-current="true"':''}><span class="s">${esc(f.s.length>34?f.n:f.s)}</span>${f.e?'<span class="e">Evo</span>':''}</button>`).join('')+'</div>';
+  }
+  $('rlist').innerHTML=html||'<p class="tom">Ingen funktion matchar sökningen.</p>';
+}
+function openF(i,scroll=true){
+  const f=F[i];if(!f)return;openId=i;
+  const cat=(CAT.find(c=>c[0]===f.c)||[])[1]||'';
+  const rel=LIB.map((e,j)=>[e,j]).filter(([e])=>(e.f||[]).some(n=>f.k.includes(n)));
+  $('rdet').innerHTML=`
+    <button class="bk" type="button" id="stang">← Alla funktioner</button>
+    <div class="meta"><span class="tag">${esc(cat)}</span>${f.e?'<span class="tag evo">Endast Evo</span>':''}</div>
+    <h3>${esc(f.n)}</h3>
+    <p>${esc(f.d)}</p>
+    <div class="lbl">Syntax</div>
+    <div class="cp"><pre>${esc(f.s)}</pre><button class="cpy" type="button" style="top:6px">Kopiera</button></div>
+    ${f.p&&f.p.length?`<div class="lbl">Parametrar</div><table>${f.p.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('')}</table>`:''}
+    ${f.x&&f.x.length?`<div class="lbl">Exempel</div><pre>${esc(f.x.join('\n'))}</pre>`:''}
+    ${f.o?`<p class="note">${esc(f.o)}</p>`:''}
+    ${rel.length?`<div class="lbl">Exempel i biblioteket</div><div class="rel">${rel.map(([e,j])=>`<button type="button" data-lib="${j}">${esc(e.h)}</button>`).join('')}</div>`:''}
+    <div class="row">
+      <button class="btn" type="button" id="infoga">Infoga i frågan</button>
+      <button class="btn pri" type="button" id="fragaom">Fråga om ${esc(f.n)}</button>
+    </div>`;
+  $('rdet').hidden=false;
+  $('stang').onclick=()=>{$('rdet').hidden=true;openId=null;renderList()};
+  $('infoga').onclick=()=>{const t=$('fraga');t.value=(t.value?t.value.trimEnd()+' ':'')+f.s.split('   ')[0];t.focus()};
+  $('fragaom').onclick=()=>{$('fraga').value=`Förklara ${f.n} med ett praktiskt exempel från fastighetsautomation, med ingångar och utgång.`;ask()};
+  renderList();
+  $('pbody').scrollTop=0;
+  if(scroll&&window.innerWidth<960)$('panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Bibliotek ---------- */
+function libText(e){return [e.h,e.d,e.body||'',e.ut||'',(e.in||[]).map(x=>x.join(' ')).join(' '),(e.f||[]).join(' '),TYP[e.t]].join(' ')}
+function renderTypes(){
+  const opts=[['alla','Alla'],['ex','Villkorsexempel'],['fb','Funktionsbeskrivningar'],['faq','Vanliga frågor']];
+  $('typer').innerHTML=opts.map(([k,l])=>`<button class="chip" type="button" data-typ="${k}" aria-pressed="${typ===k}">${l} <span style="color:var(--mut)">${k==='alla'?LIB.length:LIB.filter(e=>e.t===k).length}</span></button>`).join('');
+}
+function renderLib(){
+  const q=norm($('lsok').value.trim()).split(/\s+/).filter(Boolean);
+  const rows=LIB.map((e,j)=>[e,j]).filter(([e])=>(typ==='alla'||e.t===typ)&&q.every(w=>norm(libText(e)).includes(w)));
+  $('lib').innerHTML=rows.map(([e,j])=>`
+   <article class="card" id="lib-${j}">
+     <div class="meta"><span class="tag">${TYP[e.t]}</span>${e.evo?'<span class="tag evo">Endast Evo</span>':''}</div>
+     <h3>${esc(e.h)}</h3>
+     <p>${esc(e.d)}</p>
+     ${e.in&&e.in.length?`<table class="io">${e.in.map(r=>`<tr><th>Ingång ${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>`:''}
+     ${e.ut?`<div class="cp"><div class="lbl">Utgång</div><pre>${esc(e.ut)}</pre><button class="cpy" type="button">Kopiera</button></div>`:''}
+     ${e.body?`<div class="cp"><div class="lbl">Text</div><pre class="txt" style="font-family:inherit">${esc(e.body)}</pre><button class="cpy" type="button">Kopiera</button></div>`:''}
+     ${e.f&&e.f.length?`<div class="fns">${e.f.map(fnBtn).join('')}</div>`:''}
+     ${e.t!=='faq'?`<div class="act"><button class="btn" type="button" data-anp="${j}">Anpassa med Claude</button></div>`:''}
+   </article>`).join('')||'<p class="tom">Inga träffar. Prova ett annat ord, eller ställ frågan ovan.</p>';
+}
+
+/* ---------- Fråga Claude ---------- */
+const sP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+const REF=F.filter(f=>f.c!=='op').map(f=>`${f.s} — ${f.d}${f.e?' [endast Evo]':''}${f.o?' Obs: '+f.o:''}`).join('\n');
+const SYS=`Du är expert på villkorsprogrammering i Larmia ED10 (Evo SCADA, Evo PLC, Evo PAC, Avalon, LS920). Svara alltid på svenska, kort och praktiskt.
+
+Regler för villkorsspråket:
+- Ett villkor har ingångarna A–H. De kopplas till objekt (Nxx), tidkanaler (Txx), villkor (Vxx), regulatorer (Rxx), systemfunktioner eller konstanter. Utgången är ett uttryck.
+- Operatorer i prioritetsordning: iX (icke) · * / · + - och -X · = # > < (även >= och <=) · ^ (xor) · & (och) · e (eller, bokstaven e). Använd parenteser vid blandning.
+- TID, FTID, PULS m.fl. räknar i minuter; sekunder skrivs s/60. Decimaltal skrivs med punkt.
+- Suffix: larm A/B/C kvitteringsstatus, M forcerat, W kommfel; manöver M manuellt läge, I indikering, Q drifttid; analog in M/N/O gränsvärden, X givarfel; regulator A–H utgångar; tidkanal D/E minuter till start/stopp.
+- Använd ENDAST funktioner och systemfunktioner från referensen nedan. Hitta inte på nya. Säg tydligt om något bara fungerar i Evo-enheter.
+
+När användaren beskriver en önskad funktion, svara i den här formen:
+1. En mening om lösningen.
+2. Ett kodblock (\`\`\`) med raderna "Ingång A: …", "Ingång B: …" osv. och "Utgång: …".
+3. Kort förklaring av hur uttrycket fungerar och vad som bör testas i simuleringsläget (F5).
+Är beskrivningen otydlig, gör ett rimligt antagande och skriv vilket. Använd inga rubriker.
+
+REFERENS:
+${REF}`;
+
+function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('trad').appendChild(d);return d}
+function localHits(q){
+  const w=norm(q).split(/[^a-zåäö0-9_]+/).filter(x=>x.length>2);
+  const sc=t=>{t=norm(t);return w.reduce((s,x)=>s+(t.includes(x)?1:0),0)};
+  const l=LIB.map((e,j)=>[sc(libText(e)),j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4);
+  const f=F.map(x=>[sc(x.n+' '+x.d),x.id]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6);
+  return (l.length?'<b>Närmaste exempel</b>\n'+l.map(([,j])=>`<button class="fn" type="button" data-lib="${j}">${esc(LIB[j].h)}</button>`).join(' ')+'\n\n':'')+
+         (f.length?'<b>Funktioner som kan passa</b>\n'+f.map(([,i])=>`<button class="fn" type="button" data-f="${i}">${esc(F[i].n)}</button>`).join(' '):'')||'Hittade inget som matchar. Prova andra ord eller sök i biblioteket.';
+}
+async function ask(){
+  const q=$('fraga').value.trim();
+  if(!q||busy)return;
+  busy=true;$('skicka').disabled=true;$('status').textContent='Ansluter…';
+  bubble('u','<span class="who">Du</span>'+esc(q));
+  hist.push({role:'user',content:q});
+  $('fraga').value='';
+  const a=bubble('a','<span class="who">Claude</span><span class="t">Tänker…</span>');
+  const tEl=a.querySelector('.t');
+  const s=await sP;
+  if(!s){
+    tEl.innerHTML='Att fråga Claude fungerar inte i den här vyn. Här är träffar i biblioteket och referensen:\n\n'+localHits(q);
+    hist.pop();done();return;
+  }
+  $('status').textContent='Claude svarar…';
+  const msgs=hist.map((m,i)=>i===0?{role:'user',content:SYS+'\n\nFRÅGA:\n'+m.content}:m);
+  try{
+    const r=await s(msgs,{cache:false,onText:({text})=>{tEl.innerHTML=render(text)}});
+    tEl.innerHTML=render(r.text);
+    hist.push({role:'assistant',content:r.text});
+  }catch(err){
+    hist.pop();
+    const c=err&&err.code;
+    const msg=c==='not_granted'?'Du har inte gett sidan tillåtelse att fråga Claude.':c==='rate_limited'?'För många frågor just nu – vänta en stund och försök igen.':'Något gick fel när frågan skickades.';
+    tEl.innerHTML=esc(msg)+'\n\n'+localHits(q);
+  }
+  done();
+}
+function done(){busy=false;$('skicka').disabled=false;$('status').textContent='Ctrl + Enter skickar'}
+
+const FORSLAG=['Fläkt ska gå på tidkanal men bara vardagar och inte på helgdagar','Larm om tilluften avviker mer än 3 °C från börvärdet i 15 minuter','Vad är skillnaden mellan TID och FTID?','Hur bygger jag sommar/vinter-omkoppling med hysteres?'];
+$('forslag').innerHTML=FORSLAG.map((t,i)=>`<button class="chip" type="button" data-fs="${i}">${esc(t)}</button>`).join('');
+
+/* ---------- Händelser ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f!=null){openF(+b.dataset.f);return}
+  if(b.dataset.lib!=null){const j=+b.dataset.lib;typ='alla';$('lsok').value='';renderTypes();renderLib();const el=$('lib-'+j);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='3px solid var(--acc)';setTimeout(()=>el.style.outline='',1800)}return}
+  if(b.dataset.typ){typ=b.dataset.typ;renderTypes();renderLib();return}
+  if(b.dataset.fs!=null){$('fraga').value=FORSLAG[+b.dataset.fs];$('fraga').focus();return}
+  if(b.dataset.anp!=null){const x=LIB[+b.dataset.anp];$('fraga').value=`Utgå från exemplet "${x.h}"${x.ut?': '+x.ut.replace(/\n/g,' | '):''}. Anpassa det så att `;$('fraga').focus();$('fraga-sek').scrollIntoView({behavior:'smooth'});return}
+  if(b.classList.contains('cpy')){const p=b.closest('.cp').querySelector('pre');if(p&&navigator.clipboard){navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent='Kopierat';setTimeout(()=>b.textContent='Kopiera',1500)}).catch(()=>{b.textContent='Markera och kopiera'})}return}
+});
+$('skicka').addEventListener('click',ask);
+$('fraga').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask()}});
+$('rensa').addEventListener('click',()=>{hist=[];$('trad').innerHTML=''});
+$('lsok').addEventListener('input',renderLib);
+$('rsok').addEventListener('input',renderList);
+addEventListener('claude:export',e=>e.detail.setRows('#lib',LIB.map(x=>({Typ:TYP[x.t],Rubrik:x.h,Beskrivning:x.d,Ingångar:(x.in||[]).map(r=>r[0]+': '+r[1]).join('; '),Utgång:x.ut||x.body||''}))));
+
+/* ---------- Start och återställning ---------- */
+function start(d){
+  d=d||{};
+  if(d.q)$('fraga').value=d.q;
+  if(d.l)$('lsok').value=d.l;
+  if(d.r)$('rsok').value=d.r;
+  if(d.t)typ=d.t;
+  renderTypes();renderLib();renderList();
+  if(Array.isArray(d.h)&&d.h.length){
+    hist=d.h;
+    for(const m of hist){if(m.role==='user')bubble('u','<span class="who">Du</span>'+esc(m.content));else bubble('a','<span class="who">Claude</span><span class="t">'+render(m.content)+'</span>')}
+  }
+  openF(d.o!=null?d.o:TOK.ALT,false);
+}
+const HOT=window.claude&&window.claude.hot;
+if(HOT)HOT.snapshot(()=>({q:$('fraga').value,l:$('lsok').value,r:$('rsok').value,t:typ,h:hist,o:openId}));
+if(HOT&&HOT.ready)HOT.ready(start);else start(HOT&&HOT.data||{});
+}
+</script>
+</body>
+</html>
