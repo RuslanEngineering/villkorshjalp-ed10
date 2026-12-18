@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Villkorshjälp ED10</title>
-<meta name="claude:search" content="Ett arbetsverktyg för att skriva villkor i Larmia ED10. Man ställer frågor eller beskriver en önskad styrfunktion och får förslag på ingångar och uttryck, söker i ett bibliotek med villkorsexempel, funktionsbeskrivningar och vanliga frågor, och slår upp villkorsfunktioner i en snabbreferens till höger. Liknar en hjälpmanual eller ett uppslagsverk för PLC-programmering, i vitt och ultramarin.">
+<meta name="description" content="Exempel, vanliga frågor och snabbreferens för villkor i Larmia ED10.">
+<meta name="theme-color" content="#1d2bd8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Villkor ED10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
@@ -33,7 +40,7 @@ header p{margin:8px 0 0;max-width:68ch;opacity:.9}
 </style>
 <header>
   <h1>Villkorshjälp ED10</h1>
-  <p>Fråga eller beskriv funktionen du vill ha, sök bland färdiga exempel och slå upp villkorsfunktioner i snabbreferensen. Funktionerna bygger på Användarhandbok Evo Editering (ED10), version 26.10.26.3.</p>
+  <p>Beskriv funktionen du vill ha, hitta färdiga exempel och slå upp villkorsfunktioner i snabbreferensen. Funktionerna bygger på Användarhandbok Evo Editering (ED10), version 26.10.26.3.</p>
 </header>
 
 <style>
@@ -57,24 +64,33 @@ textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line
 .msg.a{border:1px solid var(--line)}
 .msg.a pre{white-space:pre}
 .msg .who{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;white-space:normal}
+.res{margin-top:16px;display:grid;gap:14px}
+.res[hidden]{display:none}
+.res h3{font:600 13px/1.3 Inter,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 0}
+.hit{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.hit b{font-size:17px}
+.hit p{margin:0}
+.hit .meta{margin-top:-2px}
+.fnl{display:flex;flex-wrap:wrap;gap:8px}
+.fnl .fn{padding:6px 10px;text-decoration:none;text-align:start}
+.fnl .fn small{display:block;color:var(--mut);font-family:Inter,sans-serif;font-size:12px}
 .fn{border:0;background:var(--code);color:var(--acc);font:inherit;font-family:ui-monospace,Consolas,monospace;font-size:.92em;padding:1px 5px;border-radius:4px;text-decoration:underline;text-underline-offset:2px}
 </style>
 <main class="wrap">
 <div>
   <section id="fraga-sek">
-    <h2>Fråga eller beskriv en funktion</h2>
-    <p class="sub">Beskriv styrningen med egna ord, så föreslår Claude ingångar (A–H) och ett uttryck. Funktionsnamn i svaret går att klicka på.</p>
+    <h2>Beskriv vad du vill göra</h2>
+    <p class="sub">Skriv med egna ord eller ett funktionsnamn. Träffarna visas medan du skriver: färdiga villkor, vanliga frågor och funktioner som passar.</p>
     <div class="ask">
-      <label for="fraga" class="sub" style="display:block;margin:0 0 6px">Din fråga</label>
-      <textarea id="fraga" placeholder="T.ex. Cirkulationspumpen ska gå när utetemperaturen är under 12 °C med 2 graders hysteres, och stanna 10 minuter efter att värmen stängts av."></textarea>
+      <label for="fraga" class="sub" style="display:block;margin:0 0 6px">Vad ska villkoret göra?</label>
+      <textarea id="fraga" placeholder="T.ex. pumpen ska gå under 12 °C med hysteres och ha eftergång"></textarea>
       <div class="row">
-        <button class="btn pri" id="skicka" type="button">Fråga</button>
-        <button class="btn" id="rensa" type="button">Rensa samtal</button>
-        <span class="stat" id="status">Ctrl + Enter skickar</span>
+        <button class="btn" id="rensa" type="button">Rensa</button>
+        <span class="stat" id="status"></span>
       </div>
       <div class="row" id="forslag"></div>
     </div>
-    <div class="thread" id="trad" aria-live="polite"></div>
+    <div class="res" id="res" aria-live="polite" hidden></div>
   </section>
 
 <style>
@@ -343,22 +359,10 @@ const LIB=[
 /* ---------- Tokens och länkning ---------- */
 const TOK={};
 F.forEach(f=>f.k.forEach(k=>{if(/^[A-ZÅÄÖ0-9_]+$/.test(k))TOK[k]=f.id}));
-const callNames=Object.keys(TOK).filter(k=>F[TOK[k]].s.includes(k+'(')).sort((a,b)=>b.length-a.length);
-const reFn=new RegExp('(?<![A-ZÅÄÖa-zåäö0-9_])('+callNames.join('|')+')(?=\\()','g');
 const fnBtn=name=>TOK[name]!=null?`<button class="fn" type="button" data-f="${TOK[name]}">${esc(name)}</button>`:'';
 
-function render(t){
-  let h=esc(t);
-  h=h.replace(reFn,m=>`<button class="fn" type="button" data-f="${TOK[m]}">${m}</button>`);
-  h=h.replace(/```[A-Za-zåäö]*\n?([\s\S]*?)```/g,(m,c)=>`<pre>${c.replace(/\n$/,'')}</pre>`);
-  h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>');
-  h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
-  h=h.replace(/^#{1,4} (.+)$/gm,'<b>$1</b>');
-  return h;
-}
-
 /* ---------- Tillstånd ---------- */
-let typ='alla',openId=null,hist=[],busy=false;
+let typ='alla',openId=null;
 
 /* ---------- Snabbreferens ---------- */
 function norm(s){return String(s).toLowerCase()}
@@ -388,14 +392,10 @@ function openF(i,scroll=true){
     ${f.x&&f.x.length?`<div class="lbl">Exempel</div><pre>${esc(f.x.join('\n'))}</pre>`:''}
     ${f.o?`<p class="note">${esc(f.o)}</p>`:''}
     ${rel.length?`<div class="lbl">Exempel i biblioteket</div><div class="rel">${rel.map(([e,j])=>`<button type="button" data-lib="${j}">${esc(e.h)}</button>`).join('')}</div>`:''}
-    <div class="row">
-      <button class="btn" type="button" id="infoga">Infoga i frågan</button>
-      <button class="btn pri" type="button" id="fragaom">Fråga om ${esc(f.n)}</button>
-    </div>`;
+    ${f.c!=='op'&&f.k.length?`<div class="row"><button class="btn" type="button" id="sokfn">Sök exempel med ${esc(f.k[0])}</button></div>`:''}`;
   $('rdet').hidden=false;
   $('stang').onclick=()=>{$('rdet').hidden=true;openId=null;renderList()};
-  $('infoga').onclick=()=>{const t=$('fraga');t.value=(t.value?t.value.trimEnd()+' ':'')+f.s.split('   ')[0];t.focus()};
-  $('fragaom').onclick=()=>{$('fraga').value=`Förklara ${f.n} med ett praktiskt exempel från fastighetsautomation, med ingångar och utgång.`;ask()};
+  if($('sokfn'))$('sokfn').onclick=()=>{$('fraga').value=f.k[0];sok();$('fraga-sek').scrollIntoView({behavior:'smooth'})};
   renderList();
   $('pbody').scrollTop=0;
   if(scroll&&window.innerWidth<960)$('panel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -419,71 +419,90 @@ function renderLib(){
      ${e.ut?`<div class="cp"><div class="lbl">Utgång</div><pre>${esc(e.ut)}</pre><button class="cpy" type="button">Kopiera</button></div>`:''}
      ${e.body?`<div class="cp"><div class="lbl">Text</div><pre class="txt" style="font-family:inherit">${esc(e.body)}</pre><button class="cpy" type="button">Kopiera</button></div>`:''}
      ${e.f&&e.f.length?`<div class="fns">${e.f.map(fnBtn).join('')}</div>`:''}
-     ${e.t!=='faq'?`<div class="act"><button class="btn" type="button" data-anp="${j}">Anpassa med Claude</button></div>`:''}
    </article>`).join('')||'<p class="tom">Inga träffar. Prova ett annat ord, eller ställ frågan ovan.</p>';
 }
 
-/* ---------- Fråga Claude ---------- */
-const sP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
-const REF=F.filter(f=>f.c!=='op').map(f=>`${f.s} — ${f.d}${f.e?' [endast Evo]':''}${f.o?' Obs: '+f.o:''}`).join('\n');
-const SYS=`Du är expert på villkorsprogrammering i Larmia ED10 (Evo SCADA, Evo PLC, Evo PAC, Avalon, LS920). Svara alltid på svenska, kort och praktiskt.
-
-Regler för villkorsspråket:
-- Ett villkor har ingångarna A–H. De kopplas till objekt (Nxx), tidkanaler (Txx), villkor (Vxx), regulatorer (Rxx), systemfunktioner eller konstanter. Utgången är ett uttryck.
-- Operatorer i prioritetsordning: iX (icke) · * / · + - och -X · = # > < (även >= och <=) · ^ (xor) · & (och) · e (eller, bokstaven e). Använd parenteser vid blandning.
-- TID, FTID, PULS m.fl. räknar i minuter; sekunder skrivs s/60. Decimaltal skrivs med punkt.
-- Suffix: larm A/B/C kvitteringsstatus, M forcerat, W kommfel; manöver M manuellt läge, I indikering, Q drifttid; analog in M/N/O gränsvärden, X givarfel; regulator A–H utgångar; tidkanal D/E minuter till start/stopp.
-- Använd ENDAST funktioner och systemfunktioner från referensen nedan. Hitta inte på nya. Säg tydligt om något bara fungerar i Evo-enheter.
-
-När användaren beskriver en önskad funktion, svara i den här formen:
-1. En mening om lösningen.
-2. Ett kodblock (\`\`\`) med raderna "Ingång A: …", "Ingång B: …" osv. och "Utgång: …".
-3. Kort förklaring av hur uttrycket fungerar och vad som bör testas i simuleringsläget (F5).
-Är beskrivningen otydlig, gör ett rimligt antagande och skriv vilket. Använd inga rubriker.
-
-REFERENS:
-${REF}`;
-
-function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('trad').appendChild(d);return d}
-function localHits(q){
-  const w=norm(q).split(/[^a-zåäö0-9_]+/).filter(x=>x.length>2);
-  const sc=t=>{t=norm(t);return w.reduce((s,x)=>s+(t.includes(x)?1:0),0)};
-  const l=LIB.map((e,j)=>[sc(libText(e)),j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4);
-  const f=F.map(x=>[sc(x.n+' '+x.d),x.id]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6);
-  return (l.length?'<b>Närmaste exempel</b>\n'+l.map(([,j])=>`<button class="fn" type="button" data-lib="${j}">${esc(LIB[j].h)}</button>`).join(' ')+'\n\n':'')+
-         (f.length?'<b>Funktioner som kan passa</b>\n'+f.map(([,i])=>`<button class="fn" type="button" data-f="${i}">${esc(F[i].n)}</button>`).join(' '):'')||'Hittade inget som matchar. Prova andra ord eller sök i biblioteket.';
+/* ---------- Smart sökning ---------- */
+const STOPP=new Set('och att som när med den det ska skall gå går för från inte är på en ett av om jag hur vad min mitt mina vill kan man där eller sen sedan alla alltid bara får har hade blir vara mer än the'.split(' '));
+const SYN={
+ 'eftergång':['FTID'],'efterkörning':['FTID'],'frånslag':['FTID'],'stanna':['FTID'],'fördröj':['TID','FTID'],'vänta':['TID'],'sekund':['TID','PULS'],
+ 'hysteres':['LGRÄNS','HGRÄNS','MINNE'],'under':['LGRÄNS'],'understig':['LGRÄNS'],'över':['HGRÄNS'],'överstig':['HGRÄNS'],'gräns':['LGRÄNS','HGRÄNS','BEGR'],'begräns':['BEGR'],'max':['MAX','BEGR'],'min':['MIN','BEGR'],
+ 'vardag':['VARD'],'helg':['HELG','HAFT'],'helgdag':['HELG'],'veckodag':['VDAG'],'måndag':['MÅN'],'natt':['TIMME'],'klock':['TIMME'],'timme':['TIMME'],'vecka':['VECKA','VX'],'månad':['MÅNAD'],
+ 'avvik':['ABS'],'skillnad':['ABS'],'växl':['VX','TVILLP','STEGVX'],'driftväxl':['VX'],'tvilling':['TVILLP'],'reserv':['TVILLP'],'motion':['TVILLP'],
+ 'kurva':['KURVA'],'utekurva':['KURVA'],'framledning':['KURVA'],'frys':['FRYS'],'frysskydd':['FRYS'],'medel':['MEDEL','BMEDEL'],'dygnsmedel':['MEDEL'],
+ 'kvitter':['KVITTOBJEKT','KV'],'summalarm':['LEK','LARM'],'larm':['LARM','LEK','NLARM'],'siren':['NLARM'],'blixtljus':['NLARM'],
+ 'puls':['PULS','MPULS'],'blink':['MPULS','PULS'],'räkna':['PULSR'],'räknare':['PULSR','V0'],'antal':['PULSR'],'ramp':['V0'],'knapp':['VIPPA','TIMER'],'tryckknapp':['VIPPA','TIMER'],
+ 'forcer':['TIMER'],'timer':['TIMER'],'steg':['STEG','STEGVX','STEGD'],'kylmaskin':['STEG','STEGVX'],'kompressor':['STEG','STEGVX'],'elvärme':['BSTEG','STEGD'],'intermittent':['INTER'],'radiator':['INTER'],
+ 'fukt':['ABSFUKT','DAGGP'],'daggpunkt':['DAGGP'],'verkningsgrad':['VGRAD'],'återvinning':['VGRAD'],'prognos':['PROGNOS_TEMP'],'väder':['PROGNOS_TEMP'],
+ 'sol':['SOL'],'mörk':['SOL'],'belysning':['SOL'],'kommfel':['SLINGAKOM','ENHETKOM','MKOM'],'kommunikation':['SLINGAKOM','ENHETKOM'],'modbus':['SLINGAKOM','BLOCK','US'],
+ 'tvångsstyr':['ALT'],'välj':['ALT'],'annars':['ALT'],'minne':['MINNE'],'omstart':['STAB'],'uppstart':['STAB'],'strömavbrott':['STAB'],
+ 'hand':['MAN'],'manuell':['MAN','MANOBJEKT'],'auto':['AUTOOBJEKT'],'drifttid':['RESSTAT'],'sommar':['MEDEL','LGRÄNS'],'vinter':['MEDEL','LGRÄNS'],
+ 'bit':['BITTEST'],'avrunda':['AVRUNDA'],'jämn':['MOD'],'filter':['FILTER'],'dämp':['FILTER'],'givarfel':['GFELR']
+};
+const SORD={};
+F.forEach(f=>{if(f.c!=='op')f.s.split(/[^A-ZÅÄÖ0-9_]+/).filter(x=>x.length>1&&!/^(X|Y|Nxx|Txx|Vxx|Rxx)$/.test(x)).forEach(x=>SORD[x]=1);f.k.forEach(x=>SORD[x]=1)});
+const stam=w=>w.length>5?w.slice(0,w.length-2):w;
+function ord(q){
+  return norm(q).split(/[^a-zåäö0-9_]+/).filter(w=>w&&!STOPP.has(w)&&(w.length>1||/\d/.test(w)));
 }
-async function ask(){
+function synFor(w){
+  const ut=new Set();
+  for(const k in SYN){if(w.startsWith(k)||(k.length>4&&k.startsWith(stam(w))))SYN[k].forEach(x=>ut.add(x))}
+  return ut;
+}
+function sok(){
   const q=$('fraga').value.trim();
-  if(!q||busy)return;
-  busy=true;$('skicka').disabled=true;$('status').textContent='Ansluter…';
-  bubble('u','<span class="who">Du</span>'+esc(q));
-  hist.push({role:'user',content:q});
-  $('fraga').value='';
-  const a=bubble('a','<span class="who">Claude</span><span class="t">Tänker…</span>');
-  const tEl=a.querySelector('.t');
-  const s=await sP;
-  if(!s){
-    tEl.innerHTML='Att fråga Claude fungerar inte i den här vyn. Här är träffar i biblioteket och referensen:\n\n'+localHits(q);
-    hist.pop();done();return;
-  }
-  $('status').textContent='Claude svarar…';
-  const msgs=hist.map((m,i)=>i===0?{role:'user',content:SYS+'\n\nFRÅGA:\n'+m.content}:m);
-  try{
-    const r=await s(msgs,{cache:false,onText:({text})=>{tEl.innerHTML=render(text)}});
-    tEl.innerHTML=render(r.text);
-    hist.push({role:'assistant',content:r.text});
-  }catch(err){
-    hist.pop();
-    const c=err&&err.code;
-    const msg=c==='not_granted'?'Du har inte gett sidan tillåtelse att fråga Claude.':c==='rate_limited'?'För många frågor just nu – vänta en stund och försök igen.':'Något gick fel när frågan skickades.';
-    tEl.innerHTML=esc(msg)+'\n\n'+localHits(q);
-  }
-  done();
-}
-function done(){busy=false;$('skicka').disabled=false;$('status').textContent='Ctrl + Enter skickar'}
+  const res=$('res');
+  if(!q){res.hidden=true;res.innerHTML='';$('status').textContent='';return}
+  const W=ord(q);
+  const fnNamn=new Set(),fnSyn=new Set();
+  W.forEach(w=>{const u=w.toUpperCase();if(SORD[u])fnNamn.add(u);synFor(w).forEach(x=>fnSyn.add(x))});
+  const traff=(t,w)=>norm(t).includes(stam(w));
+  /* Exempel, mallar och frågor */
+  const lib=LIB.map((e,j)=>{
+    let s=0;
+    for(const w of W){
+      if(traff(e.h,w))s+=3;
+      if(traff(e.d,w))s+=1;
+      if(traff((e.body||'')+' '+(e.in||[]).map(x=>x[1]).join(' '),w))s+=1;
+    }
+    for(const n of e.f||[]){if(fnNamn.has(n))s+=4;else if(fnSyn.has(n))s+=2}
+    if(e.ut)for(const n of fnNamn)if(e.ut.includes(n+'('))s+=2;
+    return [s,j];
+  }).filter(x=>x[0]>=2).sort((a,b)=>b[0]-a[0]);
+  /* Funktioner */
+  const fns=F.filter(f=>f.c!=='op').map(f=>{
+    let s=0;
+    const ko=new Set([...f.k,...f.s.split(/[^A-ZÅÄÖ0-9_]+/).filter(x=>x.length>1)]);
+    for(const k of ko){if(fnNamn.has(k)){s+=10;break}}
+    for(const k of ko){if(fnSyn.has(k)){s+=4;break}}
+    for(const w of W){if(traff(f.d,w))s+=1;if(traff(f.n,w))s+=2}
+    return [s,f.id];
+  }).filter(x=>x[0]>=2).sort((a,b)=>b[0]-a[0]).slice(0,6);
 
-const FORSLAG=['Fläkt ska gå på tidkanal men bara vardagar och inte på helgdagar','Larm om tilluften avviker mer än 3 °C från börvärdet i 15 minuter','Vad är skillnaden mellan TID och FTID?','Hur bygger jag sommar/vinter-omkoppling med hysteres?'];
+  const ex=lib.filter(([,j])=>LIB[j].t==='ex').slice(0,4);
+  const faq=lib.filter(([,j])=>LIB[j].t==='faq').slice(0,2);
+  const fb=lib.filter(([,j])=>LIB[j].t==='fb').slice(0,1);
+  let h='';
+  if(ex.length)h+='<h3>Färdiga villkor</h3>'+ex.map(([,j])=>{const e=LIB[j];return `<div class="hit">
+     <div class="meta"><span class="tag">Villkorsexempel</span>${e.evo?'<span class="tag evo">Endast Evo</span>':''}</div>
+     <b>${esc(e.h)}</b><p>${esc(e.d)}</p>
+     ${e.in&&e.in.length?`<table class="io">${e.in.map(r=>`<tr><th>Ingång ${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>`:''}
+     <div class="cp"><div class="lbl">Utgång</div><pre>${esc(e.ut)}</pre><button class="cpy" type="button">Kopiera</button></div>
+     ${e.f&&e.f.length?`<div class="fns">${e.f.map(fnBtn).join('')}</div>`:''}
+   </div>`}).join('');
+  if(faq.length)h+='<h3>Vanliga frågor</h3>'+faq.map(([,j])=>{const e=LIB[j];return `<div class="hit"><b>${esc(e.h)}</b><p>${esc(e.d)}</p>${e.f&&e.f.length?`<div class="fns">${e.f.map(fnBtn).join('')}</div>`:''}</div>`}).join('');
+  if(fns.length)h+='<h3>Funktioner som kan passa</h3><div class="fnl">'+fns.map(([,i])=>`<button class="fn" type="button" data-f="${i}">${esc(F[i].s.length>34?F[i].n:F[i].s)}<small>${esc(F[i].d.split('. ')[0])}</small></button>`).join('')+'</div>';
+  if(fb.length)h+='<h3>Mall för funktionsbeskrivning</h3>'+fb.map(([,j])=>`<div class="hit"><b>${esc(LIB[j].h)}</b><p>${esc(LIB[j].d)}</p><div><button class="fn" type="button" data-lib="${j}">Visa mallen</button></div></div>`).join('');
+  if(!h)h='<p class="tom">Inga träffar. Prova andra ord, t.ex. eftergång, hysteres, frysskydd eller ett funktionsnamn som TID.</p>';
+  res.innerHTML=h;res.hidden=false;
+  const n=ex.length+faq.length+fns.length+fb.length;
+  $('status').textContent=n?`${n} träffar`:'';
+}
+let sokT;
+const sokSnart=()=>{clearTimeout(sokT);sokT=setTimeout(sok,180)};
+
+const FORSLAG=['Fläkt på tidkanal, bara vardagar','Pump under 12 °C med hysteres och eftergång','Larm när temperaturen avviker från börvärdet','Skillnad mellan TID och FTID','Sommar/vinter-omkoppling','Tvillingpumpar med växling'];
 $('forslag').innerHTML=FORSLAG.map((t,i)=>`<button class="chip" type="button" data-fs="${i}">${esc(t)}</button>`).join('');
 
 /* ---------- Händelser ---------- */
@@ -492,35 +511,21 @@ document.addEventListener('click',e=>{
   if(b.dataset.f!=null){openF(+b.dataset.f);return}
   if(b.dataset.lib!=null){const j=+b.dataset.lib;typ='alla';$('lsok').value='';renderTypes();renderLib();const el=$('lib-'+j);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='3px solid var(--acc)';setTimeout(()=>el.style.outline='',1800)}return}
   if(b.dataset.typ){typ=b.dataset.typ;renderTypes();renderLib();return}
-  if(b.dataset.fs!=null){$('fraga').value=FORSLAG[+b.dataset.fs];$('fraga').focus();return}
-  if(b.dataset.anp!=null){const x=LIB[+b.dataset.anp];$('fraga').value=`Utgå från exemplet "${x.h}"${x.ut?': '+x.ut.replace(/\n/g,' | '):''}. Anpassa det så att `;$('fraga').focus();$('fraga-sek').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.fs!=null){$('fraga').value=FORSLAG[+b.dataset.fs];sok();return}
   if(b.classList.contains('cpy')){const p=b.closest('.cp').querySelector('pre');if(p&&navigator.clipboard){navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent='Kopierat';setTimeout(()=>b.textContent='Kopiera',1500)}).catch(()=>{b.textContent='Markera och kopiera'})}return}
 });
-$('skicka').addEventListener('click',ask);
-$('fraga').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask()}});
-$('rensa').addEventListener('click',()=>{hist=[];$('trad').innerHTML=''});
+$('fraga').addEventListener('input',sokSnart);
+$('rensa').addEventListener('click',()=>{$('fraga').value='';sok();$('fraga').focus()});
 $('lsok').addEventListener('input',renderLib);
 $('rsok').addEventListener('input',renderList);
-addEventListener('claude:export',e=>e.detail.setRows('#lib',LIB.map(x=>({Typ:TYP[x.t],Rubrik:x.h,Beskrivning:x.d,Ingångar:(x.in||[]).map(r=>r[0]+': '+r[1]).join('; '),Utgång:x.ut||x.body||''}))));
 
-/* ---------- Start och återställning ---------- */
-function start(d){
-  d=d||{};
-  if(d.q)$('fraga').value=d.q;
-  if(d.l)$('lsok').value=d.l;
-  if(d.r)$('rsok').value=d.r;
-  if(d.t)typ=d.t;
-  renderTypes();renderLib();renderList();
-  if(Array.isArray(d.h)&&d.h.length){
-    hist=d.h;
-    for(const m of hist){if(m.role==='user')bubble('u','<span class="who">Du</span>'+esc(m.content));else bubble('a','<span class="who">Claude</span><span class="t">'+render(m.content)+'</span>')}
-  }
-  openF(d.o!=null?d.o:TOK.ALT,false);
+/* ---------- Start ---------- */
+renderTypes();renderLib();renderList();
+openF(TOK.ALT,false);
 }
-const HOT=window.claude&&window.claude.hot;
-if(HOT)HOT.snapshot(()=>({q:$('fraga').value,l:$('lsok').value,r:$('rsok').value,t:typ,h:hist,o:openId}));
-if(HOT&&HOT.ready)HOT.ready(start);else start(HOT&&HOT.data||{});
-}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
